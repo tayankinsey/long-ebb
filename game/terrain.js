@@ -14,6 +14,8 @@ function relief(x,z){
  let h=5+1.5*sin(x/58+z/35)+cos(z/23)+1.5*cos(x/45)
  h+=clamp((180-z)/220)*4*sin(z/35+x/68)+clamp((-x-420)/180)*(14+7*cos(z/36))
  h+=rim*rim*(65+32*sin(x/41+z/62))-trench*12
+ const bell=Math.hypot(x-350,z+495)
+ if(bell<115)h+=(.2-h)*clamp((115-bell)/24)
  for(const p of sites)h+=(8-h)*clamp((85-dist(p,{x,z}))/55)
  return h
 }

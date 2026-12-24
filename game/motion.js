@@ -14,7 +14,7 @@ export function move(s,k,dt){
  s.a+=turn*dt*(s.ship?1.32:3)
  const fast=k.ShiftLeft||k.ShiftRight
  if(s.ship){
-  const power=1+.52*Math.cos(wind(s.t)-s.a)
+  const power=(1+s.found.length*.03)*(1+.52*Math.cos(wind(s.t)-s.a))
   const speed=(fast?15:10)*power*[1.15,.9,.56,1.38,.72][region(s.x,s.z)]
   s.v+=((k.Space?0:go*speed)-s.v)*(1-Math.exp(-dt*(k.Space?6:go?1.15:.62)))
   s.lean=turn*.16

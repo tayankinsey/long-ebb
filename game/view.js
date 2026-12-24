@@ -10,11 +10,12 @@ const sun=new T.DirectionalLight(0xffdda1,2.25);sun.position.set(-40,65,25);scen
 const ocean=basin(scene),boat=group(scene),hero=group(scene)
 box(boat,wood,0,.5,0,2,.6,5);cone(boat,wood,0,3,-1,.05,.09,6);box(boat,red,1,3,-1,2,3,.05)
 cone(hero,blue,0,.9,0,.23,.45,1.5);cone(hero,gold,0,1.8,0,.32,.3,.5)
-for(const p of [...lamps,tower])cone(scene,cream,p.x,28,p.z,4,8,50)
+import {buildLandmarks} from './landmarks.js'
+const light=buildLandmarks(scene)
 export function render(s){
  const low=quality.value==='Low'
  if(cam.aspect!==innerWidth/innerHeight||renderer.domElement.width!==Math.round(innerWidth*(low?.65:1))){renderer.setSize(Math.round(innerWidth*(low?.65:1)),Math.round(innerHeight*(low?.65:1)),false);cam.aspect=innerWidth/innerHeight}
- ocean.position.y=water(s.t)
+ light(s);ocean.position.y=water(s.t)
  const {x,z,a,look}=s,h=height(x,z)
  boat.position.set(s.boat.x,height(s.boat.x,s.boat.z),s.boat.z);if(s.ship)boat.rotation.y=-a
  hero.position.set(x,h+(s.ship?.85:s.jump),z);hero.rotation.y=-a

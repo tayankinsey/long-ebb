@@ -3,8 +3,12 @@ import {move} from './motion.js'
 import {use} from './quest.js'
 import {hud,canvas,plot} from './hud.js'
 import {flood,recover} from './tide.js'
-function fresh(){return {x:0,z:780,t:0,look:0,a:0,boat:{x:2,z:777},v:0,jump:0,vy:0,wet:0,lit:[],route:[]}}
-let s=fresh(),map=false,k={},last=performance.now()
+import {fresh,load,save} from './save.js'
+import {progress} from './quest.js'
+let s=load(),map=false,k={},last=performance.now(),stamp=0
+if(s.t)start.textContent='Continue'
+onpagehide=()=>save(s)
+canvas.oncontextmenu=e=>{e.preventDefault();s.route=[]}
 start.onclick=()=>{menu.hidden=true;start.textContent='Resume'}
 again.onclick=()=>{s=fresh();map=false;start.click()}
 onkeydown=e=>{
@@ -24,7 +28,7 @@ canvas.onpointermove=e=>{if(e.buttons&&!map&&menu.hidden)s.look+=e.movementX*(+.
 canvas.onclick=e=>{if(map)plot(s,e)}
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now
- if(menu.hidden&&!map&&!s.done){s.t+=dt;move(s,k,dt);flood(s,dt)}
+ if(menu.hidden&&!map&&!s.done){s.t+=dt;move(s,k,dt);flood(s,dt);progress(s);if(now-stamp>1500){save(s);stamp=now}}
  render(s);hud(s,map);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
