@@ -19,7 +19,7 @@ onkeydown=e=>{
  k[e.code]=true
  if(e.code==='KeyM')map=!map
  if(map)return
- if(e.code==='KeyE')use(s)
+ if(e.code==='KeyE'){use(s);save(s)}
  if(e.code==='KeyR')recover(s)
  if(e.code==='KeyG')s.auto=!s.auto
 }
@@ -36,7 +36,7 @@ function frame(now){
    s.t+=dt;move(s,k,dt);flood(s,dt);progress(s)
    if(!s.auto||s.wet>2)break
   }
-  if(now-stamp>1500){save(s);stamp=now}
+  if(now-stamp>1500||fast&&!s.auto){save(s);stamp=now}
  }
  sound(s,active);if(!map&&!s.done)render(s);hud(s,map);requestAnimationFrame(frame)
 }

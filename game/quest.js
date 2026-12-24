@@ -16,7 +16,7 @@ export function progress(s){
   s.gate++;tell(s,`Sail gates  ${s.gate} / 3`)
  }
  if(s.king&&s.t>s.king){recover(s);s.king=s.t+300;tell(s,'The wave broke • another 5 minutes')}
- if(dist(s,lamps[1])>14)s.climb=0
+ if(s.climb&&(Math.abs(s.x-lamps[1].x+5)>5.1-s.climb||Math.abs(s.z-lamps[1].z)>6-s.climb))s.climb=0
 }
 export function action(s){
  const near=(p,d=9)=>dist(p,s)<d
@@ -31,7 +31,9 @@ export function action(s){
  const p=remaining(s).find(p=>near(p,13))
  if(p){
   const i=lamps.indexOf(p)
-  if(i===1&&s.climb<3)return [`Climb cargo ledge  ${s.climb+1}/3`,()=>{if(!(s.lock>s.t)){s.climb++;s.lock=s.t+.6}}]
+  if(i===1&&s.climb===0&&dist(s,p)>6)return ['Walk to the cargo stack • within 6m',()=>tell(s,'Approach the cargo from the east')]
+  if(i===1&&s.climb<3)return [`Climb cargo ledge  ${s.climb+1}/3`,()=>{if(!(s.lock>s.t)){s.climb++;s.lock=s.t+.6;s.x=p.x-1.1-(s.climb-1)*1.3;s.z=p.z;s.a=s.look=-Math.PI/2;s.jump=s.vy=0;s.auto=false}}]
+  if(i===1&&s.lock>s.t)return ['Pulling up…',()=>{s.v=0}]
   if(i===0&&Math.abs(wrap(wind(s.t)-s.vane))>.48)return [`Turn vane clockwise • wind ${Math.round(((wind(s.t)*180/Math.PI)%360+360)%360)}° / vane ${s.vane*45/Math.PI*4|0}°`,()=>s.vane=(s.vane+Math.PI/4)%(2*Math.PI)]
   if(i===2&&s.keys.length<2)return ['Locate two lenses • M chart',()=>tell(s,'Look northwest and northeast of the spires')]
   if(i===3&&water(s.t)>0)return ['Wait for low water • rest 10s',()=>s.t+=10]
@@ -41,7 +43,8 @@ export function action(s){
    if(s.lit.length===5){s.king=s.t+300;tell(s,'King Tide! Run for the Hollow Light')}
   }]
  }
- if(dist(s,s.boat)<7)return ['Board Sandpiper',()=>{s.ship=true;s.climb=s.jump=0;s.boat={x:s.x,z:s.z}}]
+ if(near(home,16)&&s.oil<4)return ['Refill oil',()=>s.oil=6]
+ if(dist(s,s.boat)<7||s.climb>0)return ['Board Sandpiper',()=>{s.ship=true;s.climb=s.jump=s.vy=0;s.x=s.boat.x;s.z=s.boat.z}]
  if(near(home,16))return ['Refill oil',()=>s.oil=6]
  return ['Call Sandpiper • +8s',()=>{s.boat={x:s.x+3,z:s.z};s.t+=8}]
 }
