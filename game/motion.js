@@ -8,7 +8,8 @@ export function move(s,k,dt){
  if(s.auto&&target){
   const error=wrap(bearing(s,target)-s.a)
   turn=clamp(error*5,-1,1);go=Math.abs(error)<.55?1:0
-  if(dist(s,target)<4){s.route.shift();s.v=0;return}
+  if(dist(s,target)<4){s.route.shift();s.v=0;s.auto=s.route.length>0;return}
+  if(Math.abs(error)>.61)s.v*=Math.exp(-dt*5)
  }else if(!s.ship){side=turn;turn=0;s.a=s.look}
  if(!target)s.auto=false
  s.a+=turn*dt*(s.ship?1.32:3)
