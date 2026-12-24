@@ -36,7 +36,10 @@ export function reef(scene){
  const shape=new T.CylinderGeometry(.55,1,1,5),mat=new T.MeshLambertMaterial({flatShading:true}),groups=[]
  for(const list of tiles.values()){
   const m=new T.InstancedMesh(shape,mat,list.length)
-  list.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,new T.Color(c))});m.computeBoundingSphere();scene.add(m);groups.push(m)
+  list.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,new T.Color(c))});m.computeBoundingSphere();scene.add(m);m.userData.count=list.length;groups.push(m)
  }
- return (s,low)=>{for(const m of groups)m.visible=dist(s,m.boundingSphere.center)<(low?290:620)}
+ return (s,preset)=>{for(const m of groups){
+  m.visible=dist(s,m.boundingSphere.center)<preset.reefRange
+  m.count=Math.max(1,Math.round(m.userData.count*preset.reefDensity))
+ }}
 }
