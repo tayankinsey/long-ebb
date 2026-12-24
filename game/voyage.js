@@ -14,7 +14,7 @@ start.onclick=()=>{listen();menu.hidden=true;start.textContent='Resume';document
 again.onclick=()=>{s=fresh();map=false;start.click()}
 onkeydown=e=>{
  if(e.repeat)return
- if(e.code==='Escape'){if(map)map=false;else menu.hidden=!menu.hidden;k={};return}
+ if(e.code==='Escape'){save(s);if(map)map=false;else menu.hidden=!menu.hidden;k={};return}
  if(!menu.hidden||s.done)return
  k[e.code]=true
  if(e.code==='KeyM')map=!map
