@@ -25,8 +25,8 @@ export function rig(boat){
   panels.forEach((geo,j)=>{
    let p=geo.attributes.position
    for(let i=0;i<p.count;i++){
-    const u=i%11/10,v=(j+(i<11?1:0))/12
-    p.setXYZ(i,-u*(.1+3.28*(1-v))*(1+s.found.length*.03),1.75+v*5.3+.66*u*(1-v),Math.sin(u*3.14)*.59*Math.cos(angle)+u*.16*Math.sin(s.t*6+v*4))
+    const u=i%11/10,v=(j+(i<11?1:0))/12,belly=Math.sin(u*3.1416)
+    p.setXYZ(i,-u*(.1+3.28*(1-v))*(1+s.found.length*.03)*(1+.13*Math.sin(v*3.1416)),1.75+v*5.3+.66*u*(1-v),belly*(.34+.62*Math.cos(angle))+u*.16*Math.sin(s.t*6+v*4))
    }
    p.needsUpdate=true;geo.computeVertexNormals()
   })

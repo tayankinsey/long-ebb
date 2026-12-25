@@ -4,6 +4,8 @@
 [![Rank](https://make.fun/badge/best-open-world-game-20261224-0000/tayankinsey/long-ebb/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 [![Reward](https://make.fun/badge/best-open-world-game-20261224-0000/tayankinsey/long-ebb/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 
+Watch the wet sand and narrow foam line for the rising tide. The skiff leaves twin tracks on exposed flats and a spreading wake offshore. Shallow pools, shells and broken timbers mark the route.
+
 The skiff carries one keeper and six measures of lamp oil. The town needs five lights. How many safe harbours can you afford to leave behind?
 
 Serve `game/` with `python3 -m http.server 8257 --bind 127.0.0.1 --directory game` and open http://127.0.0.1:8257/ in desktop Chrome with WebGL 2. No install or build required. Third-party Three.js 0.180.0 lives under game/vendor with its MIT licence. Game code MIT.

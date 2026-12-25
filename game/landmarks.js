@@ -55,13 +55,34 @@ export function buildLandmarks(scene){
  const small=[...finds,...caches,...stones].map(p=>{
   const g=at(p);cone(g,stones.includes(p)?blue:gold,0,1,0,.42,.78,2);box(g,cream,0,3,0,1,1,1).rotation.z=.78;return g
  })
+ const lens=group(at(tower),5,169,-36)
+ const guide=cone(lens,cream,0,0,0,19,1,220,24)
+ guide.rotation.z=Math.PI/2;guide.position.x=-110
+ guide.material=new T.MeshBasicMaterial({color:0xffe6a2,transparent:true,opacity:.16,depthWrite:false})
  const lights=lamps.map(p=>{
   let g=group(at(p),6,0,-7);cone(g,blue,0,5,0,1,2,12);cone(g,gold,0,10,0,2,2,1);cone(g,red,0,15,0,0,3,4)
-  let fire=cone(g,cream,0,12,0,1.45,1.45,3),beam=cone(g,cream,0,151,0,5,1,274)
+  if(p===lamps[0]){
+   for(let j=0;j<8;j++){
+    const a=j*Math.PI/4
+    const plank=box(g,j%2?0x276279:0x1b485d,Math.sin(a)*1.37,5,Math.cos(a)*1.37,1.04,10,.16)
+    plank.rotation.y=a
+   }
+   for(const y of [1,3,7,9])cone(g,y===3||y===7?cream:gold,0,y,0,1.69,1.69,.46)
+   cone(g,red,0,5,0,1.66,1.66,1.6)
+   for(const x of [-1.18,1.18])box(g,wood,x,12,1,.17,3,.17)
+   box(g,gold,0,12,1.45,1.25,1.85,.24)
+  }
+  let fire=cone(g,cream,0,12,0,1.45,1.45,3),beam=cone(g,cream,0,151,0,11,2,274)
   beam.material=new T.MeshBasicMaterial({color:0xffdd69,transparent:true,opacity:.68,depthWrite:false});return {fire,beam}
  })
  return s=>{
-  lights.forEach(({fire,beam},i)=>{beam.visible=s.lit.includes(lamps[i].name);fire.material=beam.visible?beam.material:small[0].children[0].material})
+  lens.visible=!!s.king;lens.rotation.y=.55*Math.sin(s.t*.64)
+  lights.forEach(({fire,beam},i)=>{
+   const lit=s.lit.includes(lamps[i].name)
+   beam.visible=lit
+   fire.material=lit?beam.material:small[0].children[0].material
+   if(lit)beam.material.opacity=.55+.25*Math.sin(s.t*2.2+i*1.3)
+  })
   small.forEach((g,i)=>{g.visible=i<12?!s.found.includes(finds[i].name):i<14?!s.keys.includes(caches[i-12].name):true;g.children[1].rotation.y=s.t*2})
  }
 }

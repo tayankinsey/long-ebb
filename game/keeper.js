@@ -13,8 +13,8 @@ export function keeper(hero){
   arms.push(arm);legs.push(leg)
  }
  const lamp=group(arms[1],0,-.81,0);cone(lamp,gold,0,0,0,.12,.12,.29);cone(lamp,wood,0,.17,0,.05,.16,.1)
- const glow=new T.PointLight(0xffaa34,4,5);lamp.add(glow)
- for(let i=0;i<10;i++)scarf.push(box(body,red,0,0,0,.22,.055,.195))
+ const glow=new T.PointLight(0xffaa34,1.1,4);lamp.add(glow)
+ for(let i=0;i<10;i++)scarf.push(box(body,red,0,0,0,.22,.115,.23))
  return s=>{
   const step=s.ship?0:Math.min(1,Math.abs(s.v)/4),phase=s.t*(Math.abs(s.v)>4?13:8)
   body.position.y=Math.sin(s.t*3)*.018+Math.abs(Math.sin(phase))*step*.09
