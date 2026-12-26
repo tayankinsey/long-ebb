@@ -1,7 +1,7 @@
 // Detail presets, graphics-card detection and the saved detail choice.
 export const presets={
- High:{name:'High',resolution:1,shadows:true,antialias:true,particles:1,reefRange:620,reefDensity:1,terrainStride:1},
- Low:{name:'Low',resolution:.5,shadows:false,antialias:false,particles:.25,reefRange:220,reefDensity:.5,terrainStride:2}
+ High:{name:'High',resolution:1,shadows:true,antialias:true,particles:1,reefRange:620,reefDensity:1,terrainStride:1,scatter:1,birds:40,crabs:26},
+ Low:{name:'Low',resolution:.5,shadows:false,antialias:false,particles:.25,reefRange:220,reefDensity:.5,terrainStride:2,scatter:.4,birds:12,crabs:8}
 }
 for(const p of Object.values(presets)){
  p.rocks=Math.round(5400*p.particles)

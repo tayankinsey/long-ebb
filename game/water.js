@@ -5,7 +5,7 @@ import {clamp} from './atlas.js'
 import {duskAt,skyColors,sunColor,sunDirection} from './sky.js'
 
 // The wave field is shared by the shader and by anything floating on the sea.
-export const BORE_HEIGHT=2.6
+export const BORE_HEIGHT=3.4
 export function swellAt(t){return clamp((tideLevel(t)+2.2)/7.2,0,1)}
 export function ampAt(t){return .22+.95*swellAt(t)}
 export function waveAt(x,z,t){
@@ -43,7 +43,7 @@ void main(){
  float amp=0.22+0.95*uSwell;
  float w=swell(p.xz,uTime)*amp;
  float b=bore(p.z,uFront)*uBore;
- p.y=w+b*2.6;
+ p.y=w+b*${BORE_HEIGHT};
  vWorld=(modelMatrix*vec4(p,1.0)).xyz;
  vTerrain=aTerrain;
  vBore=b;
@@ -67,9 +67,9 @@ float amp=0.22+0.95*uSwell;
  float fdist=length(cameraPosition-vWorld);
  float fine=clamp(1.0-fdist/130.0,0.0,1.0);
  float e=0.7;
- float h0=swell(vWorld.xz,uTime)*amp+bore(vWorld.z,uFront)*uBore*2.6;
- float hx=swell(vWorld.xz+vec2(e,0.0),uTime)*amp+bore(vWorld.z,uFront)*uBore*2.6;
- float hz=swell(vWorld.xz+vec2(0.0,e),uTime)*amp+bore(vWorld.z+e,uFront)*uBore*2.6;
+ float h0=swell(vWorld.xz,uTime)*amp+bore(vWorld.z,uFront)*uBore*${BORE_HEIGHT};
+ float hx=swell(vWorld.xz+vec2(e,0.0),uTime)*amp+bore(vWorld.z,uFront)*uBore*${BORE_HEIGHT};
+ float hz=swell(vWorld.xz+vec2(0.0,e),uTime)*amp+bore(vWorld.z+e,uFront)*uBore*${BORE_HEIGHT};
  vec3 n=normalize(vec3(-(hx-h0)/e,1.0,-(hz-h0)/e));
  n.x+=uDetail*(0.16*sin(vWorld.x*1.6+vWorld.z*.7+uTime*4.1)+fine*(0.09*sin(vWorld.x*4.1-vWorld.z*1.1-uTime*6.3)+0.10*sin(vWorld.x*8.3+vWorld.z*6.1+uTime*11.0)));
  n.z+=uDetail*(0.16*sin(vWorld.z*1.9-vWorld.x*.5-uTime*3.7)+fine*(0.09*sin(vWorld.z*3.4+vWorld.x*.9+uTime*5.1)+0.10*sin(vWorld.z*7.7-vWorld.x*5.3-uTime*12.0)));
@@ -86,26 +86,26 @@ float amp=0.22+0.95*uSwell;
  base*=0.86+0.14*sin(vWorld.x*.22+vWorld.z*.18+uTime*1.4);
  vec3 col=mix(base,refl,clamp(0.06+fres*0.62,0.0,1.0));
  col+=gleam*(pow(sd,600.0)*1.5+pow(sd,120.0)*.58*fine);
- float lf=abs(sin(vWorld.x*2.3+vWorld.z*1.9+uTime*4.5));
+ float lf=0.5+0.5*sin(vWorld.x*2.3+vWorld.z*1.9+uTime*4.5);
  vec2 q=vWorld.xz+vec2(.22,-.65)*uTime;
  float curl=sin(q.x*2.7+sin(q.y*3.7))+sin(q.y*4.1-q.x*.95);
  float ridge=sin(q.y*8.1+curl*2.4+sin(q.x*5.6));
- float flecks=sin(q.x*26.3+q.y*17.9+curl*4.1)*sin(q.y*35.7-ridge*3.8);
- float hf=smoothstep(.56,1.04,ridge*.58+curl*.31+flecks*.49);
+ float bands=sin(q.x*4.3-q.y*3.2+curl*1.7);
+ float hf=smoothstep(.40,1.14,ridge*.54+curl*.36+bands*.22);
  float lace=mix(lf,hf,fine);
- float shore=(1.0-smoothstep(0.0,0.42,depth))*(0.3+0.7*abs(sin(vWorld.x*4.3+vWorld.z*3.6+uTime*3.4)));
- float whitecap=smoothstep(0.82*amp,1.06*amp,vHeight)*smoothstep(0.5,0.95,uSwell)*(0.3+0.7*lace);
- float boreFoam=smoothstep(0.76,0.98,bore(vWorld.z,uFront)*uBore)*(0.3+0.7*lace);
+ float shore=(1.0-smoothstep(0.0,0.55,depth))*(0.45+0.55*(0.5+0.5*sin(vWorld.x*3.6+vWorld.z*3.1+uTime*3.0)));
+ float whitecap=smoothstep(0.80*amp,1.10*amp,vHeight)*smoothstep(0.5,0.95,uSwell)*(0.35+0.65*lace);
+ float boreFoam=smoothstep(0.70,1.00,bore(vWorld.z,uFront)*uBore)*(0.35+0.65*lace);
  vec2 rel=vWorld.xz-uBoat;
  float along=-dot(rel,uDir),across=abs(dot(rel,vec2(-uDir.y,uDir.x)));
  float churn=sin(vWorld.x*3.4+uTime*3.0+sin(vWorld.z*4.0))+sin(vWorld.z*3.1-uTime*3.5);
  float spread=0.84+max(0.,along)*0.13+.12*churn;
  float trail=(1.0-smoothstep(0.025,0.36+0.12*churn,abs(across-spread)))*smoothstep(0.0,1.0,along)*exp(-max(0.,along)/18.0);
- trail*=(0.5+0.5*smoothstep(0.1,0.5,abs(sin(vWorld.x*7.9+vWorld.z*6.7+uTime*10.5))));
+ trail*=(0.55+0.45*(0.5+0.5*sin(vWorld.x*3.1+vWorld.z*2.7+uTime*6.0)));
  float core=(1.0-smoothstep(0.0,spread*0.45,across))*smoothstep(0.0,1.0,along)*exp(-max(0.,along)/4.5)*0.55;
  float wake=(trail+core)*uWake;
  float foam=clamp(max(max(shore,whitecap),max(boreFoam,wake)),0.0,1.0);
- col=mix(col,vec3(0.92,0.96,0.94),foam*0.61);
+ col=mix(col,vec3(0.92,0.96,0.94),foam*0.58);
  float alpha=mix(0.5,1.0,smoothstep(0.0,2.2,depth));
  alpha=max(alpha,foam);
  float fog=1.0-exp(-uFogDensity*uFogDensity*fdist*fdist);

@@ -46,6 +46,41 @@ function village(g){
   box(h,gold,0,11,4.6,3,4,.3);box(h,gold,i%2?-5:5,11,0,.3,3,3)
  }
 }
+function glowMap(){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=128
+ const ctx=canvas.getContext('2d'),falloff=ctx.createRadialGradient(64,64,0,64,64,64)
+ falloff.addColorStop(0,'#ffe9a6');falloff.addColorStop(.18,'#ffd070');falloff.addColorStop(.42,'#ffb93a88');falloff.addColorStop(1,'#ff9d1200')
+ ctx.fillStyle=falloff;ctx.fillRect(0,0,128,128)
+ return new T.CanvasTexture(canvas)
+}
+// Lighthouse shafts: golden, soft at the sides and fading out with height instead of a hard white pillar.
+const BEAM_VERT=`
+uniform float uFade;
+varying float vFade;
+varying float vEdge;
+void main(){
+ vFade=pow(clamp(1.0-uv.y,0.0,1.0),uFade);
+ vec4 mv=modelViewMatrix*vec4(position,1.0);
+ vec3 n=normalize(normalMatrix*normal);
+ vec3 v=normalize(-mv.xyz);
+ vEdge=smoothstep(0.0,0.8,abs(dot(n,v)));
+ gl_Position=projectionMatrix*mv;
+}`
+const BEAM_FRAG=`
+uniform vec3 uColor;
+uniform float uOpacity;
+varying float vFade;
+varying float vEdge;
+void main(){
+ gl_FragColor=vec4(uColor,vFade*vEdge*uOpacity);
+}`
+function beamMaterial(color,fade,additive=false){
+ return new T.ShaderMaterial({
+  uniforms:{uColor:{value:new T.Color(color)},uOpacity:{value:1},uFade:{value:fade}},
+  vertexShader:BEAM_VERT,fragmentShader:BEAM_FRAG,
+  transparent:true,depthWrite:false,blending:additive?T.AdditiveBlending:T.NormalBlending,side:T.FrontSide,fog:false
+ })
+}
 export function buildLandmarks(scene){
  const at=p=>group(scene,p.x,height(p.x,p.z),p.z)
  village(at(home));lighthouse(group(at(tower),0,0,-36));singer(at(lamps[0]));wreck(at(lamps[1]));arch(at(lamps[3]))
@@ -58,7 +93,8 @@ export function buildLandmarks(scene){
  const lens=group(at(tower),5,169,-36)
  const guide=cone(lens,cream,0,0,0,19,1,220,24)
  guide.rotation.z=Math.PI/2;guide.position.x=-110
- guide.material=new T.MeshBasicMaterial({color:0xffe6a2,transparent:true,opacity:.16,depthWrite:false})
+ guide.material=new T.MeshBasicMaterial({color:0xffd36a,transparent:true,opacity:.22,depthWrite:false})
+ const halo=glowMap()
  const lights=lamps.map(p=>{
   let g=group(at(p),6,0,-7);cone(g,blue,0,5,0,1,2,12);cone(g,gold,0,10,0,2,2,1);cone(g,red,0,15,0,0,3,4)
   if(p===lamps[0]){
@@ -72,16 +108,30 @@ export function buildLandmarks(scene){
    for(const x of [-1.18,1.18])box(g,wood,x,12,1,.17,3,.17)
    box(g,gold,0,12,1.45,1.25,1.85,.24)
   }
-  let fire=cone(g,cream,0,12,0,1.45,1.45,3),beam=cone(g,cream,0,151,0,11,2,274)
-  beam.material=new T.MeshBasicMaterial({color:0xffdd69,transparent:true,opacity:.68,depthWrite:false});return {fire,beam}
+  // A lit beacon carries a tall golden shaft that fades with height, a hot core and a halo
+  // so it reads in daylight and from across the basin.
+  let fire=cone(g,cream,0,12,0,1.45,1.45,3)
+  const fireLit=new T.MeshBasicMaterial({color:0xffe180,fog:false})
+  const beamMat=beamMaterial(0xffc02e,3.6)
+  const beam=new T.Mesh(new T.CylinderGeometry(17,2.6,520,24,1,true),beamMat)
+  beam.position.set(0,270,0);beam.renderOrder=3;g.add(beam)
+  const coreMat=beamMaterial(0xffdc6a,2.4,true)
+  const core=new T.Mesh(new T.CylinderGeometry(5.6,1.4,120,20,1,true),coreMat)
+  core.position.set(0,70,0);core.renderOrder=3;g.add(core)
+  const glow=new T.Sprite(new T.SpriteMaterial({map:halo,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:.8}))
+  glow.position.set(0,12.6,0);glow.scale.set(60,60,1);g.add(glow)
+  return {fire,fireLit,beam,beamMat,core,coreMat,glow}
  })
  return s=>{
   lens.visible=!!s.king;lens.rotation.y=.55*Math.sin(s.t*.64)
-  lights.forEach(({fire,beam},i)=>{
+  lights.forEach(({fire,fireLit,beam,beamMat,core,coreMat,glow},i)=>{
    const lit=s.lit.includes(lamps[i].name)
-   beam.visible=lit
-   fire.material=lit?beam.material:small[0].children[0].material
-   if(lit)beam.material.opacity=.55+.25*Math.sin(s.t*2.2+i*1.3)
+   beam.visible=core.visible=glow.visible=lit
+   fire.material=lit?fireLit:small[0].children[0].material
+   if(lit){
+    const pulse=.74+.26*Math.sin(s.t*2.2+i*1.3)
+    beamMat.uniforms.uOpacity.value=.34+.16*pulse;coreMat.uniforms.uOpacity.value=.45+.25*pulse;glow.material.opacity=.50+.25*pulse
+   }
   })
   small.forEach((g,i)=>{g.visible=i<12?!s.found.includes(finds[i].name):i<14?!s.keys.includes(caches[i-12].name):true;g.children[1].rotation.y=s.t*2})
  }
